@@ -5,12 +5,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { logoutAction } from "@/app/admin/login/actions";
-import { DashboardIcon, MenuListIcon, QrGlyphIcon, SettingsSlidersIcon } from "./NavIcons";
+import { DashboardIcon, LedgerIcon, MenuListIcon, QrGlyphIcon, SettingsSlidersIcon } from "./NavIcons";
 import { AkwateBand } from "@/components/site/AkwateBand";
 
 const NAV_ITEMS = [
   { label: "Dashboard", href: "/admin", Icon: DashboardIcon },
   { label: "Menu", href: "/admin/items", Icon: MenuListIcon },
+  { label: "Office", href: "/admin/office", Icon: LedgerIcon },
   { label: "QR", href: "/share", Icon: QrGlyphIcon },
   { label: "Settings", href: "/admin/settings", Icon: SettingsSlidersIcon },
 ] as const;
@@ -32,7 +33,7 @@ export function AdminShell({ email, children }: { email: string; children: React
   return (
     <div className="flex min-h-full flex-1 flex-col lg:flex-row">
       {/* Desktop sidebar */}
-      <aside className="hidden w-[260px] shrink-0 flex-col border-r border-[#E0CD98] bg-[#FFFDF8] lg:flex">
+      <aside className="hidden w-[260px] shrink-0 flex-col border-r border-[#E0CD98] bg-[#FFFDF8] lg:flex print:hidden">
         <div className="flex items-center gap-3 border-b border-[#E0CD98] px-5 py-5">
           <Image src="/assets/nupwb-logo.jpeg" alt="" width={40} height={34} className="h-9 w-auto mix-blend-multiply" />
           <div className="flex flex-col">
@@ -80,9 +81,9 @@ export function AdminShell({ email, children }: { email: string; children: React
         </div>
       </aside>
 
-      <div className="flex min-h-full flex-1 flex-col pb-[64px] lg:pb-0">
+      <div className="flex min-h-full min-w-0 flex-1 flex-col pb-[64px] lg:pb-0">
         {/* Mobile header */}
-        <header className="bg-[#083D22] px-4 py-3 text-[#FBF6EC] lg:hidden">
+        <header className="bg-[#083D22] px-4 py-3 text-[#FBF6EC] lg:hidden print:hidden">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FFFDF8]">
@@ -120,14 +121,14 @@ export function AdminShell({ email, children }: { email: string; children: React
             </div>
           </div>
         </header>
-        <div className="lg:hidden">
+        <div className="lg:hidden print:hidden">
           <AkwateBand variant="seal" />
         </div>
 
         <main className="flex flex-1 flex-col">{children}</main>
 
         {/* Mobile bottom tabs */}
-        <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-[#E0CD98] bg-[#FFFDF8] lg:hidden">
+        <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-[#E0CD98] bg-[#FFFDF8] lg:hidden print:hidden">
           {NAV_ITEMS.map((item) => (
             <Link
               key={item.href}

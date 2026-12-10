@@ -78,3 +78,223 @@ model Admin {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 }
+
+// ---------------------------------------------------------------------------
+// Back office (see docs/back-office.md). Money is kobo. Balances (staff debt,
+// cash at hand, stock in store) are always derived from these records.
+// ---------------------------------------------------------------------------
+
+enum Branch {
+  NWOKE_UDI
+  NNAOCHIE
+}
+
+enum DebtKind {
+  LOAN
+  CHARGE
+}
+
+enum RepaymentSource {
+  PAYROLL
+  CASH
+}
+
+enum PayMethod {
+  CASH
+  TRANSFER
+  POS
+}
+
+enum MovementType {
+  USED
+  SPOILT
+  TRANSFER_OUT
+  TRANSFER_IN
+  COUNT
+}
+
+model Staff {
+  id           String           @id @default(cuid())
+  name         String
+  branch       Branch
+  role         String?
+  phone        String?
+  salaryMinor  Int
+  startDate    DateTime?        @db.Date
+  active       Boolean          @default(true)
+  debts        StaffDebt[]
+  repayments   StaffRepayment[]
+  payrollLines PayrollLine[]
+  sales        SaleEntry[]
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@index([branch, active])
+}
+
+model StaffDebt {
+  id          String   @id @default(cuid())
+  staff       Staff    @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  staffId     String
+  kind        DebtKind
+  amountMinor Int
+  date        DateTime @db.Date
+  note        String?
+  createdAt   DateTime @default(now())
+
+  @@index([staffId, date])
+}
+
+model StaffRepayment {
+  id            String          @id @default(cuid())
+  staff         Staff           @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  staffId       String
+  kind          DebtKind
+  source        RepaymentSource
+  amountMinor   Int
+  date          DateTime        @db.Date
+  payrollLine   PayrollLine?    @relation(fields: [payrollLineId], references: [id], onDelete: Cascade)
+  payrollLineId String?
+  createdAt     DateTime        @default(now())
+
+  @@index([staffId, date])
+}
+
+model PayrollSheet {
+  id        String        @id @default(cuid())
+  branch    Branch
+  month     String // "2026-12"
+  lines     PayrollLine[]
+  createdAt DateTime      @default(now())
+
+  @@unique([branch, month])
+}
+
+model PayrollLine {
+  id                   String           @id @default(cuid())
+  sheet                PayrollSheet     @relation(fields: [sheetId], references: [id], onDelete: Cascade)
+  sheetId              String
+  staff                Staff            @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  staffId              String
+  salaryMinor          Int
+  extraMinor           Int              @default(0)
+  /// While unpaid, null means "take the whole balance". Fixed once paid.
+  loanDeductionMinor   Int?
+  chargeDeductionMinor Int?
+  paidMinor            Int              @default(0)
+  /// Set when the first payment is recorded; deductions are then final.
+  paidAt               DateTime?        @db.Date
+  method               PayMethod?
+  repayments           StaffRepayment[]
+
+  @@unique([sheetId, staffId])
+}
+
+model Supplier {
+  id        String     @id @default(cuid())
+  name      String     @unique
+  phone     String?
+  supplies  String?
+  purchases Purchase[]
+  createdAt DateTime   @default(now())
+}
+
+model Purchase {
+  id         String         @id @default(cuid())
+  branch     Branch
+  date       DateTime       @db.Date
+  place      String?
+  supplier   Supplier?      @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  supplierId String?
+  paidBy     PayMethod      @default(CASH)
+  note       String?
+  lines      PurchaseLine[]
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  @@index([branch, date])
+}
+
+model PurchaseLine {
+  id             String     @id @default(cuid())
+  purchase       Purchase   @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  purchaseId     String
+  item           String
+  category       String
+  quantity       Float
+  unit           String
+  unitPriceMinor Int
+  totalMinor     Int
+  stockItem      StockItem? @relation(fields: [stockItemId], references: [id], onDelete: SetNull)
+  stockItemId    String?
+  position       Int        @default(0)
+
+  @@index([purchaseId])
+  @@index([stockItemId])
+}
+
+model CashReceipt {
+  id          String   @id @default(cuid())
+  branch      Branch
+  date        DateTime @db.Date
+  amountMinor Int
+  givenBy     String?
+  note        String?
+  createdAt   DateTime @default(now())
+
+  @@index([branch, date])
+}
+
+model StockItem {
+  id            String          @id @default(cuid())
+  branch        Branch
+  name          String
+  unit          String
+  category      String
+  lowLevel      Float?
+  purchaseLines PurchaseLine[]
+  movements     StockMovement[]
+  createdAt     DateTime        @default(now())
+
+  @@unique([branch, name])
+}
+
+model StockMovement {
+  id          String       @id @default(cuid())
+  stockItem   StockItem    @relation(fields: [stockItemId], references: [id], onDelete: Cascade)
+  stockItemId String
+  type        MovementType
+  /// Signed change to the quantity in store.
+  delta       Float
+  date        DateTime     @db.Date
+  note        String?
+  /// Both halves of a branch-to-branch move share this, so they are undone together.
+  transferId  String?
+  createdAt   DateTime     @default(now())
+
+  @@index([stockItemId, date])
+}
+
+model SaleEntry {
+  id            String   @id @default(cuid())
+  branch        Branch
+  date          DateTime @db.Date
+  staff         Staff?   @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  staffId       String?
+  cashMinor     Int      @default(0)
+  transferMinor Int      @default(0)
+  posMinor      Int      @default(0)
+  note          String?
+  createdAt     DateTime @default(now())
+
+  @@index([branch, date])
+}
+
+model Budget {
+  id          String @id @default(cuid())
+  branch      Branch
+  category    String
+  amountMinor Int
+
+  @@unique([branch, category])
+}

@@ -3,6 +3,8 @@ import { getDashboardMetrics, getRecentActivity } from "@/lib/queries";
 import { getVenueSettings } from "@/lib/venue";
 import { naira } from "@/lib/money";
 import { relativeTime, greeting } from "@/lib/time";
+import { getStock } from "@/lib/office/data";
+import { qty, todayISO } from "@/lib/office/core";
 
 function priceOrFinished(item: Awaited<ReturnType<typeof getRecentActivity>>[number]) {
   if (!item.available) {
@@ -18,11 +20,13 @@ function priceOrFinished(item: Awaited<ReturnType<typeof getRecentActivity>>[num
 }
 
 export default async function AdminDashboardPage() {
-  const [metrics, activity, venue] = await Promise.all([
+  const [metrics, activity, venue, stock] = await Promise.all([
     getDashboardMetrics(),
     getRecentActivity(5),
     getVenueSettings(),
+    getStock("ALL", todayISO().slice(0, 7)),
   ]);
+  const lowStock = stock.filter((s) => s.low);
 
   return (
     <div className="flex flex-1 flex-col gap-6 p-4 pb-8 lg:p-8">
@@ -49,6 +53,13 @@ export default async function AdminDashboardPage() {
           </Link>
         </div>
       </div>
+
+      {lowStock.length > 0 && (
+        <Link href="/admin/office/stock" className="rounded-lg border border-[#B7202B]/40 bg-[#B7202B]/5 p-4 text-sm text-[#1E1B16]">
+          <strong className="text-[#B7202B]">Running low:</strong>{" "}
+          {lowStock.map((i) => `${i.name} (${qty(i.inStore)} ${i.unit})`).join(", ")}
+        </Link>
+      )}
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <div className="flex flex-col gap-1 rounded-lg border border-[#E0CD98] bg-[#FFFDF8] p-5 shadow-sm">

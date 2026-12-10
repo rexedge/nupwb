@@ -55,3 +55,14 @@ export function SettingsSlidersIcon({ className = "h-5 w-5" }: IconProps) {
     </svg>
   );
 }
+
+export function LedgerIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" strokeWidth={1.8} strokeLinecap="round" className={`${base} ${className}`} aria-hidden>
+      <rect x="4" y="3" width="16" height="18" rx="2" />
+      <line x1="8" y1="8" x2="16" y2="8" />
+      <line x1="8" y1="12" x2="16" y2="12" />
+      <line x1="8" y1="16" x2="12" y2="16" />
+    </svg>
+  );
+}
