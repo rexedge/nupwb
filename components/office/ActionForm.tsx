@@ -60,6 +60,10 @@ export function ActionForm({
           {pending ? "Saving…" : submitLabel}
         </button>
         {state.error && <p role="alert" className="text-sm font-semibold text-[#B7202B]">{state.error}</p>}
+        {/* The form clears itself after saving, so say that it worked. */}
+        {!state.error && state.savedAt > 0 && !pending && (
+          <p role="status" className="text-sm font-semibold text-[#0E5C34]">✓ Saved</p>
+        )}
       </div>
     </form>
   );

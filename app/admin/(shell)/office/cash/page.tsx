@@ -4,7 +4,7 @@ import { ActionForm } from "@/components/office/ActionForm";
 import { DeleteButton } from "@/components/office/DeleteButton";
 import { PrintButton } from "@/components/office/PrintButton";
 import {
-  BranchField, Empty, Field, FormPanel, MonthPicker, PageHeader, Panel, Table, Td, inputClass, linkClass,
+  BranchField, Empty, Field, FormPanel, More, MonthPicker, PageHeader, Panel, Table, Td, inputClass, linkClass,
 } from "@/components/office/ui";
 import { BRANCH_NAMES, formatDay, isoDay, money, monthRange, todayISO, validMonth } from "@/lib/office/core";
 import { branchList, branchWhere, getBranchChoice, getCash } from "@/lib/office/data";
@@ -38,7 +38,7 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
         <PrintButton />
       </PageHeader>
 
-      <FormPanel title={editing ? "Edit cash received" : "+ Cash received"} open={Boolean(editing)}>
+      <FormPanel title={editing ? "Edit cash received" : "+ Cash received"} open={Boolean(editing)} primary cancelHref={`/admin/office/cash?month=${month}`}>
         <ActionForm
           key={editing?.id ?? "new"}
           action={saveReceipt}
@@ -46,24 +46,26 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
           doneHref={editing ? `/admin/office/cash?month=${month}` : undefined}
         >
           <input type="hidden" name="id" value={editing?.id ?? ""} />
-          <BranchField value={editing?.branch ?? branch} />
+          <BranchField chosen={branch} edit={editing?.branch} />
           <Field label="Amount (₦)">
             <input name="amount" required inputMode="decimal" defaultValue={editing ? editing.amountMinor / 100 : ""} className={inputClass} />
           </Field>
-          <Field label="Date">
-            <input type="date" name="date" required data-keep defaultValue={editing ? isoDay(editing.date) : todayISO()} className={inputClass} />
-          </Field>
-          <Field label="Given by">
-            <input name="givenBy" defaultValue={editing?.givenBy ?? ""} className={inputClass} />
-          </Field>
-          <Field label="Note">
-            <input name="note" defaultValue={editing?.note ?? ""} className={inputClass} />
-          </Field>
+          <More open={Boolean(editing)}>
+            <Field label="Date">
+              <input type="date" name="date" required data-keep defaultValue={editing ? isoDay(editing.date) : todayISO()} className={inputClass} />
+            </Field>
+            <Field label="Given by">
+              <input name="givenBy" defaultValue={editing?.givenBy ?? ""} className={inputClass} />
+            </Field>
+            <Field label="Note">
+              <input name="note" defaultValue={editing?.note ?? ""} className={inputClass} />
+            </Field>
+          </More>
         </ActionForm>
       </FormPanel>
 
       <Panel title="Cash at hand">
-        <Table head={["", ...branches.map((b) => BRANCH_NAMES[b])]} numeric={branches.map((_, i) => i + 1)}>
+        <Table head={["", ...branches.map((b) => BRANCH_NAMES[b])]} numeric={branches.map((_, i) => i + 1)} fit>
           {rows.map(([label, key, sign]) => (
             <tr key={key}>
               <Td>{label}</Td>
@@ -90,11 +92,11 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
         {receipts.length === 0 ? (
           <Empty>Nothing recorded.</Empty>
         ) : (
-          <Table head={["Date", "Branch", "Given by", "Note", "Amount", ""]} numeric={[4]}>
+          <Table head={["Date", "Branch", "Given by", "Note", "Amount", ""]} numeric={[4]} main={4}>
             {receipts.map((r) => (
               <tr key={r.id}>
                 <Td>{formatDay(r.date)}</Td>
-                <Td>{BRANCH_NAMES[r.branch]}</Td>
+                <Td skip={branch !== "ALL"}>{BRANCH_NAMES[r.branch]}</Td>
                 <Td>{r.givenBy}</Td>
                 <Td>{r.note}</Td>
                 <Td num strong>{money(r.amountMinor)}</Td>

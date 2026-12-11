@@ -55,9 +55,9 @@ export default async function PurchasesPage({ searchParams }: { searchParams: Pr
         </Link>
       </div>
 
-      <FormPanel title={editing ? "Edit purchase" : "+ Record a purchase"} open={Boolean(editing)}>
+      <FormPanel title={editing ? "Edit purchase" : "+ Record a purchase"} open={Boolean(editing)} primary cancelHref={`/admin/office/purchases?month=${month}`}>
         <PurchaseForm
-          key={editing?.id ?? "new"}
+          key={editing?.id ?? `new-${branch}`}
           branch={branch}
           today={todayISO()}
           suppliers={suppliers}
@@ -105,7 +105,7 @@ export default async function PurchasesPage({ searchParams }: { searchParams: Pr
             </span>
           }
         >
-          <Table head={["Item", "Quantity", "Unit price", "Total"]} numeric={[1, 2, 3]}>
+          <Table head={["Item", "Quantity", "Unit price", "Total"]} numeric={[1, 2, 3]} main={3}>
             {p.lines.map((l) => (
               <tr key={l.id}>
                 <Td>{l.item}</Td>
@@ -128,7 +128,7 @@ export default async function PurchasesPage({ searchParams }: { searchParams: Pr
       {lines.length > 0 && (
         <div className="grid gap-4 lg:grid-cols-2">
           <Panel title="Month by item">
-            <Table head={["Item", "Quantity", "Total"]} numeric={[1, 2]}>
+            <Table head={["Item", "Quantity", "Total"]} numeric={[1, 2]} main={2}>
               {[...byItem.values()].sort((a, b) => b.total - a.total).map((r) => (
                 <tr key={`${r.item}|${r.unit}`}>
                   <Td>{r.item}</Td>
@@ -139,7 +139,7 @@ export default async function PurchasesPage({ searchParams }: { searchParams: Pr
             </Table>
           </Panel>
           <Panel title="Month by category">
-            <Table head={["Category", "Total"]} numeric={[1]}>
+            <Table head={["Category", "Total"]} numeric={[1]} fit>
               {[...byCategory].sort((a, b) => b[1] - a[1]).map(([category, sum]) => (
                 <tr key={category}>
                   <Td>{category}</Td>

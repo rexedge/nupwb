@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { ActionForm } from "@/components/office/ActionForm";
 import { DeleteButton } from "@/components/office/DeleteButton";
 import { PrintButton } from "@/components/office/PrintButton";
-import { Empty, Field, FormPanel, MonthPicker, PageHeader, Panel, Stat, Table, Td, inputClass, linkClass } from "@/components/office/ui";
+import { Empty, Field, FormPanel, More, MonthPicker, PageHeader, Panel, Stat, Table, Td, inputClass, linkClass } from "@/components/office/ui";
 import { BRANCH_NAMES, formatDay, isoDay, money, monthRange, todayISO, validMonth } from "@/lib/office/core";
 import { branchList, branchWhere, getBranchChoice } from "@/lib/office/data";
 import { deleteSale, saveSale } from "../actions";
@@ -65,14 +65,16 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
         <PrintButton />
       </PageHeader>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Total this month" value={money(totalOf(month_))} />
+      <div className="grid grid-cols-3 gap-2 lg:grid-cols-4 lg:gap-3">
+        <div className="col-span-3 grid lg:col-span-1">
+          <Stat label="Total this month" value={money(totalOf(month_))} />
+        </div>
         <Stat label="Cash" value={money(month_.cashMinor)} />
         <Stat label="Transfer" value={money(month_.transferMinor)} />
         <Stat label="POS" value={money(month_.posMinor)} />
       </div>
 
-      <FormPanel title={editing ? "Edit sales" : "+ Record sales"} open={Boolean(editing)}>
+      <FormPanel title={editing ? "Edit sales" : "+ Record sales"} open={Boolean(editing)} primary cancelHref={`/admin/office/sales?month=${month}`}>
         <ActionForm
           key={editing?.id ?? "new"}
           action={saveSale}
@@ -104,9 +106,11 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
           {amountField("cash", "Cash (₦)", editing?.cashMinor)}
           {amountField("transfer", "Transfer (₦)", editing?.transferMinor)}
           {amountField("pos", "POS (₦)", editing?.posMinor)}
-          <Field label="Note">
-            <input name="note" defaultValue={editing?.note ?? ""} className={inputClass} />
-          </Field>
+          <More open={Boolean(editing?.note)}>
+            <Field label="Note">
+              <input name="note" defaultValue={editing?.note ?? ""} className={inputClass} />
+            </Field>
+          </More>
         </ActionForm>
       </FormPanel>
 
@@ -117,15 +121,15 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
       ) : (
         <>
           <Panel title="By staff">
-            <Table head={["Staff", "Branch", "Days", "Cash", "Transfer", "POS", "Total"]} numeric={[2, 3, 4, 5, 6]}>
+            <Table head={["Staff", "Branch", "Days", "Cash", "Transfer", "POS", "Total"]} numeric={[2, 3, 4, 5, 6]} main={6}>
               {[...people].sort((a, b) => totalOf(b[1]) - totalOf(a[1])).map(([key, p]) => (
                 <tr key={key}>
                   <Td strong>{p.name}</Td>
-                  <Td>{p.branch}</Td>
+                  <Td skip={branch !== "ALL"}>{p.branch}</Td>
                   <Td num>{p.days.size}</Td>
-                  <Td num>{money(p.cashMinor)}</Td>
-                  <Td num>{money(p.transferMinor)}</Td>
-                  <Td num>{money(p.posMinor)}</Td>
+                  <Td num skip={p.cashMinor === 0}>{money(p.cashMinor)}</Td>
+                  <Td num skip={p.transferMinor === 0}>{money(p.transferMinor)}</Td>
+                  <Td num skip={p.posMinor === 0}>{money(p.posMinor)}</Td>
                   <Td num strong>{money(totalOf(p))}</Td>
                 </tr>
               ))}
@@ -133,13 +137,13 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
           </Panel>
 
           <Panel title="By day">
-            <Table head={["Date", "Cash", "Transfer", "POS", "Total"]} numeric={[1, 2, 3, 4]}>
+            <Table head={["Date", "Cash", "Transfer", "POS", "Total"]} numeric={[1, 2, 3, 4]} main={4}>
               {[...days].map(([key, d]) => (
                 <tr key={key}>
                   <Td strong>{formatDay(d.date)}</Td>
-                  <Td num>{money(d.cashMinor)}</Td>
-                  <Td num>{money(d.transferMinor)}</Td>
-                  <Td num>{money(d.posMinor)}</Td>
+                  <Td num skip={d.cashMinor === 0}>{money(d.cashMinor)}</Td>
+                  <Td num skip={d.transferMinor === 0}>{money(d.transferMinor)}</Td>
+                  <Td num skip={d.posMinor === 0}>{money(d.posMinor)}</Td>
                   <Td num strong>{money(totalOf(d))}</Td>
                 </tr>
               ))}
@@ -147,12 +151,12 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
           </Panel>
 
           <Panel title="Entries">
-            <Table head={["Date", "Staff", "Branch", "Total", "Note", ""]} numeric={[3]}>
+            <Table head={["Date", "Staff", "Branch", "Total", "Note", ""]} numeric={[3]} title={1} main={3}>
               {sales.map((s) => (
                 <tr key={s.id}>
                   <Td>{formatDay(s.date)}</Td>
                   <Td strong>{s.staff?.name ?? "Whole branch"}</Td>
-                  <Td>{BRANCH_NAMES[s.branch]}</Td>
+                  <Td skip={branch !== "ALL"}>{BRANCH_NAMES[s.branch]}</Td>
                   <Td num strong>{money(totalOf(s))}</Td>
                   <Td>{s.note}</Td>
                   <Td className="text-right">

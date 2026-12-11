@@ -2,7 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { ActionForm } from "@/components/office/ActionForm";
 import { DeleteButton } from "@/components/office/DeleteButton";
-import { Empty, Field, FormPanel, MonthPicker, PageHeader, Panel, Table, Td, inputClass, linkClass } from "@/components/office/ui";
+import { Empty, Field, FormPanel, More, MonthPicker, PageHeader, Panel, Table, Td, inputClass, linkClass } from "@/components/office/ui";
 import { money, monthRange, validMonth } from "@/lib/office/core";
 import { branchWhere, getBranchChoice } from "@/lib/office/data";
 import { deleteSupplier, saveSupplier } from "../actions";
@@ -29,7 +29,7 @@ export default async function SuppliersPage({ searchParams }: { searchParams: Pr
         <MonthPicker path="/admin/office/suppliers" month={month} />
       </PageHeader>
 
-      <FormPanel title={editing ? `Edit ${editing.name}` : "+ Add supplier"} open={Boolean(editing)}>
+      <FormPanel title={editing ? `Edit ${editing.name}` : "+ Add supplier"} open={Boolean(editing)} primary cancelHref="/admin/office/suppliers">
         <ActionForm
           key={editing?.id ?? "new"}
           action={saveSupplier}
@@ -43,9 +43,11 @@ export default async function SuppliersPage({ searchParams }: { searchParams: Pr
           <Field label="Phone">
             <input name="phone" type="tel" defaultValue={editing?.phone ?? ""} className={inputClass} />
           </Field>
-          <Field label="What they supply">
-            <input name="supplies" defaultValue={editing?.supplies ?? ""} className={inputClass} />
-          </Field>
+          <More open={Boolean(editing)}>
+            <Field label="What they supply">
+              <input name="supplies" defaultValue={editing?.supplies ?? ""} className={inputClass} />
+            </Field>
+          </More>
         </ActionForm>
       </FormPanel>
 
@@ -53,7 +55,7 @@ export default async function SuppliersPage({ searchParams }: { searchParams: Pr
         {suppliers.length === 0 ? (
           <Empty>No suppliers yet.</Empty>
         ) : (
-          <Table head={["Supplier", "Phone", "Supplies", "Bought this month", ""]} numeric={[3]}>
+          <Table head={["Supplier", "Phone", "Supplies", "Bought this month", ""]} numeric={[3]} main={3}>
             {suppliers.map((s) => (
               <tr key={s.id}>
                 <Td strong>{s.name}</Td>

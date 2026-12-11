@@ -71,7 +71,7 @@ export default async function SummaryPage({ searchParams }: { searchParams: Prom
       </PageHeader>
 
       <Panel>
-        <Table head={head} numeric={head.map((_, i) => i).slice(1)}>
+        <Table head={head} numeric={head.map((_, i) => i).slice(1)} fit>
           {ROWS.map(([key, label]) => {
             const values = data.map((d) => d.row[key]);
             const all = both ? [...values, values.reduce((a, b) => a + b, 0)] : values;
@@ -90,7 +90,7 @@ export default async function SummaryPage({ searchParams }: { searchParams: Prom
 
       <FormPanel title="+ Set a monthly budget">
         <ActionForm action={saveBudget} submitLabel="Save budget">
-          <BranchField value={branch} />
+          <BranchField chosen={branch} />
           <Field label="Category">
             <select name="category" className={inputClass}>
               {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
@@ -107,7 +107,7 @@ export default async function SummaryPage({ searchParams }: { searchParams: Prom
           {d.budgets.length === 0 ? (
             <Empty>No budget set.</Empty>
           ) : (
-            <Table head={["Category", "Budget", "Spent", "Remaining"]} numeric={[1, 2, 3]}>
+            <Table head={["Category", "Budget", "Spent", "Remaining"]} numeric={[1, 2, 3]} main={3}>
               {d.budgets.map((b) => {
                 const spent = d.spentBy.get(b.category) ?? 0;
                 const left = b.amountMinor - spent;

@@ -206,3 +206,43 @@ test("deleting a staff member added by mistake returns to the staff list", async
   await expect(page.getByRole("heading", { name: "Staff", level: 1 })).toBeVisible();
   await expect(row(page, name)).toHaveCount(0);
 });
+
+test("on a phone: home buttons, a full-screen form, and no branch question once chosen", async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.setViewportSize({ width: 390, height: 664 });
+  await signIn(page);
+  const name = `Phone ${run}`;
+
+  await page.getByRole("button", { name: "Nnaochie" }).click();
+  await page.getByRole("navigation", { name: "Office pages" }).getByRole("link", { name: "Staff", exact: true }).click();
+  await expect(page.getByRole("link", { name: "‹ Back" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Back office" })).toBeHidden();
+
+  // The Add button opens a form that covers the screen, with the extras tucked away.
+  await page.getByText("+ Add staff").click();
+  const sheet = page.locator("details.sheet[open]");
+  await expect.poll(async () => (await sheet.boundingBox())?.height).toBe(664);
+  await expect(page.locator('select[name="branch"]')).toHaveCount(0);
+  await expect(page.getByLabel("Phone")).toBeHidden();
+  await page.getByText("+ More details").click();
+  await expect(page.getByLabel("Phone")).toBeVisible();
+
+  await page.getByLabel("Name").fill(name);
+  await page.getByLabel("Monthly salary (₦)").fill("40000");
+  await page.getByRole("button", { name: "Add staff", exact: true }).click();
+  await expect(page.getByRole("status")).toHaveText("✓ Saved");
+  await page.locator("details.sheet[open] > summary").click();
+  await expect(row(page, name)).toBeVisible();
+
+  // Nothing needs swiping sideways.
+  for (const path of ["", "/staff", "/loans", "/payroll?month=2026-12", "/purchases", "/cash", "/stock", "/sales", "/summary", "/suppliers"]) {
+    await page.goto(`/admin/office${path}`);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const tooWide = await page.evaluate(() =>
+      [...document.querySelectorAll("main div")].filter(
+        (el) => getComputedStyle(el).overflowX === "auto" && el.scrollWidth > el.clientWidth + 1,
+      ).length,
+    );
+    expect(tooWide, `sideways scrolling on ${path || "home"}`).toBe(0);
+  }
+});

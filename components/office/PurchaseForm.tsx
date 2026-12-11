@@ -6,7 +6,7 @@ import {
   BRANCHES, BRANCH_NAMES, CATEGORIES, PAY_METHODS, UNITS, lineTotal, money, parseNaira, type BranchChoice, type BranchId,
 } from "@/lib/office/core";
 import { ActionForm } from "./ActionForm";
-import { Field, inputClass, quietButton } from "./ui";
+import { Field, More, inputClass, quietButton } from "./ui";
 
 type Line = { item: string; category: string; quantity: string; unit: string; price: string; stock: boolean };
 
@@ -69,32 +69,43 @@ export function PurchaseForm({
     >
       <input type="hidden" name="id" value={edit?.id ?? ""} />
       <input type="hidden" name="lines" value={JSON.stringify(lines)} />
-      <Field label="Branch">
-        <select name="branch" required data-keep value={chosen} onChange={(e) => setChosen(e.target.value)} className={inputClass}>
-          <option value="" disabled>Choose branch</option>
-          {BRANCHES.map((b) => <option key={b} value={b}>{BRANCH_NAMES[b]}</option>)}
-        </select>
-      </Field>
+      {!edit && branch !== "ALL" ? (
+        <>
+          <input type="hidden" name="branch" value={branch} />
+          <p className="col-span-full text-sm text-[#6E6455]">
+            Saving to <strong className="text-[#1E1B16]">{BRANCH_NAMES[branch]}</strong>
+          </p>
+        </>
+      ) : (
+        <Field label="Branch">
+          <select name="branch" required data-keep value={chosen} onChange={(e) => setChosen(e.target.value)} className={inputClass}>
+            <option value="" disabled>Choose branch</option>
+            {BRANCHES.map((b) => <option key={b} value={b}>{BRANCH_NAMES[b]}</option>)}
+          </select>
+        </Field>
+      )}
       <Field label="Date">
         <input type="date" name="date" required data-keep defaultValue={edit?.date ?? today} className={inputClass} />
       </Field>
-      <Field label="Paid from">
-        <select name="paidBy" defaultValue={edit?.paidBy ?? "CASH"} className={inputClass}>
-          {Object.entries(PAY_METHODS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-        </select>
-      </Field>
-      <Field label="Market or shop">
-        <input name="place" defaultValue={edit?.place} className={inputClass} />
-      </Field>
-      <Field label="Supplier (optional)">
-        <select name="supplierId" defaultValue={edit?.supplierId ?? ""} className={inputClass}>
-          <option value="">None</option>
-          {suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-        </select>
-      </Field>
-      <Field label="Note">
-        <input name="note" defaultValue={edit?.note} className={inputClass} />
-      </Field>
+      <More open={Boolean(edit)}>
+        <Field label="Paid from">
+          <select name="paidBy" defaultValue={edit?.paidBy ?? "CASH"} className={inputClass}>
+            {Object.entries(PAY_METHODS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </Field>
+        <Field label="Market or shop">
+          <input name="place" defaultValue={edit?.place} className={inputClass} />
+        </Field>
+        <Field label="Supplier (optional)">
+          <select name="supplierId" defaultValue={edit?.supplierId ?? ""} className={inputClass}>
+            <option value="">None</option>
+            {suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </select>
+        </Field>
+        <Field label="Note">
+          <input name="note" defaultValue={edit?.note} className={inputClass} />
+        </Field>
+      </More>
 
       <datalist id="stock-names">{known.map((s) => <option key={s.name} value={s.name} />)}</datalist>
       <datalist id="units">{UNITS.map((u) => <option key={u} value={u} />)}</datalist>

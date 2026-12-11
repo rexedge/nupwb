@@ -4,7 +4,7 @@ import { ActionForm } from "@/components/office/ActionForm";
 import { DeleteButton } from "@/components/office/DeleteButton";
 import { PrintButton } from "@/components/office/PrintButton";
 import {
-  BranchField, Empty, Field, FormPanel, MonthPicker, PageHeader, Panel, Table, Td, inputClass, linkClass,
+  BranchField, Empty, Field, FormPanel, More, MonthPicker, PageHeader, Panel, Table, Td, inputClass, linkClass,
 } from "@/components/office/ui";
 import {
   BRANCH_NAMES, CATEGORIES, UNITS, formatDay, money, monthRange, qty, todayISO, validMonth,
@@ -42,7 +42,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
         <PrintButton />
       </PageHeader>
 
-      <FormPanel title="+ Used, spoilt, moved or counted">
+      <FormPanel title="+ Used, spoilt, moved or counted" primary>
         <ActionForm action={recordMovement} submitLabel="Save">
           <Field label="Item">
             <select name="stockItemId" required defaultValue="" className={inputClass}>
@@ -65,16 +65,18 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
           <Field label="Quantity">
             <input name="quantity" required inputMode="decimal" className={inputClass} />
           </Field>
-          <Field label="Date">
-            <input type="date" name="date" required data-keep defaultValue={todayISO()} className={inputClass} />
-          </Field>
-          <Field label="Note / reason">
-            <input name="note" className={inputClass} />
-          </Field>
+          <More>
+            <Field label="Date">
+              <input type="date" name="date" required data-keep defaultValue={todayISO()} className={inputClass} />
+            </Field>
+            <Field label="Note / reason">
+              <input name="note" className={inputClass} />
+            </Field>
+          </More>
         </ActionForm>
       </FormPanel>
 
-      <FormPanel title={editing ? `Edit ${editing.name}` : "+ New stock item"} open={Boolean(editing)}>
+      <FormPanel title={editing ? `Edit ${editing.name}` : "+ New stock item"} open={Boolean(editing)} cancelHref="/admin/office/stock">
         <ActionForm
           key={editing?.id ?? "new"}
           action={saveStockItem}
@@ -82,7 +84,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
           doneHref={editing ? "/admin/office/stock" : undefined}
         >
           <input type="hidden" name="id" value={editing?.id ?? ""} />
-          {editing ? <input type="hidden" name="branch" value={editing.branch} /> : <BranchField value={branch} />}
+          {editing ? <input type="hidden" name="branch" value={editing.branch} /> : <BranchField chosen={branch} />}
           <Field label="Item">
             <input name="name" required defaultValue={editing?.name} className={inputClass} />
           </Field>
@@ -90,14 +92,16 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
             <input name="unit" required list="stock-units" defaultValue={editing?.unit ?? "bag"} className={inputClass} />
           </Field>
           <datalist id="stock-units">{UNITS.map((u) => <option key={u} value={u} />)}</datalist>
-          <Field label="Category">
-            <select name="category" defaultValue={editing?.category ?? "Foodstuff"} className={inputClass}>
-              {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
-            </select>
-          </Field>
-          <Field label="Warn when below">
-            <input name="lowLevel" inputMode="decimal" defaultValue={editing?.lowLevel ?? ""} className={inputClass} />
-          </Field>
+          <More open={Boolean(editing)}>
+            <Field label="Category">
+              <select name="category" defaultValue={editing?.category ?? "Foodstuff"} className={inputClass}>
+                {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+              </select>
+            </Field>
+            <Field label="Warn when below">
+              <input name="lowLevel" inputMode="decimal" defaultValue={editing?.lowLevel ?? ""} className={inputClass} />
+            </Field>
+          </More>
         </ActionForm>
         {editing && (
           <div className="mt-3">
@@ -113,9 +117,9 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
 
       <Panel title="In store">
         {stock.length === 0 ? (
-          <Empty>No stock items yet. Record a purchase with &ldquo;Keep in stock&rdquo; ticked, or add one above.</Empty>
+          <Empty>No stock items yet. Record a purchase with &ldquo;Keep in stock&rdquo; ticked, or use &ldquo;+ New stock item&rdquo;.</Empty>
         ) : (
-          <Table head={["Item", "Branch", "In store", "Bought", "Used", "Value", ""]} numeric={[2, 3, 4, 5]}>
+          <Table head={["Item", "Branch", "In store", "Bought", "Used", "Value", ""]} numeric={[2, 3, 4, 5]} main={2}>
             {stock.map((i) => (
               <tr key={i.id}>
                 <Td strong>
@@ -124,10 +128,10 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
                     <span className="ml-2 rounded-full bg-[#B7202B] px-2 py-0.5 text-[11px] font-bold uppercase text-[#FBF6EC]">Low</span>
                   )}
                 </Td>
-                <Td>{BRANCH_NAMES[i.branch]}</Td>
+                <Td skip={branch !== "ALL"}>{BRANCH_NAMES[i.branch]}</Td>
                 <Td num strong>{qty(i.inStore)} {i.unit}</Td>
-                <Td num>{qty(i.boughtThisMonth)}</Td>
-                <Td num>{qty(i.usedThisMonth)}</Td>
+                <Td num skip={i.boughtThisMonth === 0}>{qty(i.boughtThisMonth)}</Td>
+                <Td num skip={i.usedThisMonth === 0}>{qty(i.usedThisMonth)}</Td>
                 <Td num>{money(i.valueMinor)}</Td>
                 <Td className="text-right print:hidden">
                   <Link href={`/admin/office/stock?edit=${i.id}`} className={linkClass}>Edit</Link>
@@ -142,12 +146,12 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
         {movements.length === 0 ? (
           <Empty>Nothing recorded.</Empty>
         ) : (
-          <Table head={["Date", "Item", "Branch", "What", "Change", "Note", ""]} numeric={[4]}>
+          <Table head={["Date", "Item", "Branch", "What", "Change", "Note", ""]} numeric={[4]} title={1} main={4}>
             {movements.map((m) => (
               <tr key={m.id}>
                 <Td>{formatDay(m.date)}</Td>
                 <Td strong>{m.stockItem.name}</Td>
-                <Td>{BRANCH_NAMES[m.stockItem.branch]}</Td>
+                <Td skip={branch !== "ALL"}>{BRANCH_NAMES[m.stockItem.branch]}</Td>
                 <Td>{MOVEMENT_NAMES[m.type]}</Td>
                 <Td num className={m.type === "COUNT" && m.delta < 0 ? "font-bold text-[#B7202B]" : ""}>
                   {m.delta > 0 ? "+" : ""}

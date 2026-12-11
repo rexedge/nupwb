@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { ActionForm } from "@/components/office/ActionForm";
 import { DeleteButton } from "@/components/office/DeleteButton";
 import { PrintButton } from "@/components/office/PrintButton";
-import { Empty, Field, MonthPicker, PageHeader, Panel, Table, Td, inputClass, linkClass, quietButton } from "@/components/office/ui";
+import { Empty, Field, More, MonthPicker, PageHeader, Panel, Table, Td, inputClass, linkClass, quietButton } from "@/components/office/ui";
 import {
   BRANCH_NAMES, formatDay, money, monthLabel, monthRange, payrollDraft, shiftMonth, todayISO, validMonth,
 } from "@/lib/office/core";
@@ -63,12 +63,12 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
       </PageHeader>
 
       {selected && current && (
-        <div className="print:hidden">
+        <div className="overlay print:hidden">
           <Panel title={`${selected.staff.name}: ${monthLabel(month)}`} action={<Link href={back} className={linkClass}>Close</Link>}>
             <div className="flex flex-col gap-5">
               <p className="text-sm text-[#1E1B16]">
                 Salary {money(selected.salaryMinor)} + extra {money(selected.extraMinor)} − loan {money(current.loan)} − charge{" "}
-                {money(current.charge)} = <strong data-testid="amount-due">{money(current.due)}</strong>
+                {money(current.charge)} = <strong data-testid="amount-due" className="max-lg:block max-lg:text-3xl">{money(current.due)}</strong>
                 {selected.paidAt && <> · paid {money(selected.paidMinor)}, {money(current.balance)} left</>}
               </p>
 
@@ -83,15 +83,17 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
                   <Field label="Amount paid (₦)">
                     <input name="paid" inputMode="decimal" defaultValue={current.balance / 100} className={inputClass} />
                   </Field>
-                  <Field label="Date paid">
-                    <input type="date" name="date" required defaultValue={today} className={inputClass} />
-                  </Field>
                   <Field label="Paid by">
                     <select name="method" defaultValue={selected.method ?? "CASH"} className={inputClass}>
                       <option value="CASH">Cash</option>
                       <option value="TRANSFER">Transfer</option>
                     </select>
                   </Field>
+                  <More>
+                    <Field label="Date paid">
+                      <input type="date" name="date" required defaultValue={today} className={inputClass} />
+                    </Field>
+                  </More>
                 </ActionForm>
               )}
 
@@ -187,24 +189,25 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
               <Table
                 head={["Staff", "Sales", "Salary", "Extra", "Loan", "Charge", "Amount due", "Paid", "Still owes", "Signature", ""]}
                 numeric={[1, 2, 3, 4, 5, 6, 7, 8]}
+                main={6}
               >
                 {rows.map(({ line, ...r }) => (
                   <tr key={line.id}>
                     <Td strong><Link href={`/admin/office/staff/${line.staffId}`}>{line.staff.name}</Link></Td>
-                    <Td num className="text-[#6E6455]">{money(soldBy.get(line.staffId) ?? 0)}</Td>
+                    <Td num skip className="text-[#6E6455]">{money(soldBy.get(line.staffId) ?? 0)}</Td>
                     <Td num>{money(line.salaryMinor)}</Td>
-                    <Td num>{money(line.extraMinor)}</Td>
-                    <Td num>{money(r.loan)}</Td>
-                    <Td num>{money(r.charge)}</Td>
+                    <Td num skip={line.extraMinor === 0}>{money(line.extraMinor)}</Td>
+                    <Td num skip={r.loan === 0}>{money(r.loan)}</Td>
+                    <Td num skip={r.charge === 0}>{money(r.charge)}</Td>
                     <Td num strong>{money(r.due)}</Td>
-                    <Td num>
+                    <Td num skip={!line.paidAt}>
                       {line.paidAt ? money(line.paidMinor) : "—"}
                       {line.paidAt && <div className="text-xs text-[#6E6455]">{formatDay(line.paidAt)}</div>}
                       {line.paidAt && r.balance > 0 && <div className="text-xs font-bold text-[#B7202B]">{money(r.balance)} left</div>}
                     </Td>
-                    <Td num>{money(r.stillOwed)}</Td>
+                    <Td num skip={r.stillOwed === 0}>{money(r.stillOwed)}</Td>
                     <Td className="min-w-28" />
-                    <Td className="text-right">
+                    <Td cta className="text-right">
                       <Link href={`${back}&line=${line.id}`} className={`${linkClass} print:hidden`}>
                         {!line.paidAt ? "Pay" : r.balance > 0 ? "Pay rest" : "View"}
                       </Link>
@@ -215,9 +218,9 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
                   <Td strong>Total</Td>
                   <Td />
                   <Td num>{money(sum((r) => r.line.salaryMinor))}</Td>
-                  <Td num>{money(sum((r) => r.line.extraMinor))}</Td>
-                  <Td num>{money(sum((r) => r.loan))}</Td>
-                  <Td num>{money(sum((r) => r.charge))}</Td>
+                  <Td num skip={sum((r) => r.line.extraMinor) === 0}>{money(sum((r) => r.line.extraMinor))}</Td>
+                  <Td num skip={sum((r) => r.loan) === 0}>{money(sum((r) => r.loan))}</Td>
+                  <Td num skip={sum((r) => r.charge) === 0}>{money(sum((r) => r.charge))}</Td>
                   <Td num>{money(sum((r) => r.due))}</Td>
                   <Td num>{money(sum((r) => r.line.paidMinor))}</Td>
                   <Td />

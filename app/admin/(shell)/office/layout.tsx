@@ -6,7 +6,7 @@ export default async function OfficeLayout({ children }: { children: React.React
   return (
     <>
       <OfficeBar branch={branch} />
-      <div className="flex flex-1 flex-col gap-4 p-4 pb-24 lg:p-8 print:p-0">{children}</div>
+      <div className="flex flex-1 flex-col gap-4 p-4 pb-28 lg:p-8 print:p-0">{children}</div>
     </>
   );
 }

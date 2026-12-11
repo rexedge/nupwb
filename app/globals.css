@@ -60,3 +60,180 @@
   background: #c9bca0;
   border-radius: 8px;
 }
+
+/* Back office on phones. `screen` keeps printouts as ordinary tables. */
+@media screen and (max-width: 1023.98px) {
+  /* Each table row is a card. */
+  .cards table {
+    display: block;
+    min-width: 0;
+  }
+  .cards thead {
+    display: none;
+  }
+  .cards tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .cards tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 6px 12px;
+    border: 1px solid #e0cd98;
+    border-radius: 10px;
+    background: #fbf6ec;
+    padding: 12px;
+  }
+  .cards td {
+    order: 3;
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0;
+    text-align: right;
+    font-size: 15px;
+  }
+  .cards td::before {
+    content: attr(data-label);
+    color: #6e6455;
+    font-weight: 400;
+    text-align: left;
+  }
+  .cards td[data-card="title"] {
+    order: 1;
+    display: block;
+    width: auto;
+    flex: 1 1 0;
+    text-align: left;
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .cards td[data-card="title"]::before {
+    content: none;
+  }
+  .cards td[data-card="main"] {
+    order: 2;
+    width: auto;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .cards td[data-card="main"]::before {
+    font-size: 12px;
+  }
+
+  /* The unlabelled last column holds the row's buttons. */
+  .cards td[data-label=""] {
+    order: 4;
+    padding-top: 4px;
+  }
+  .cards td[data-label=""]::before {
+    content: none;
+  }
+  .cards td[data-label=""] > div {
+    display: flex;
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .cards td[data-label=""] a,
+  .cards td[data-label=""] button {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #d4a32c;
+    border-radius: 8px;
+    padding: 0 18px;
+    text-decoration: none;
+  }
+  .cards td.cta a {
+    width: 100%;
+    min-height: 46px;
+    border-color: #0e5c34;
+    background: #0e5c34;
+    color: #fbf6ec;
+    font-size: 16px;
+  }
+  .cards td[data-empty],
+  .cards td.phone-hide {
+    display: none;
+  }
+
+  /* Small comparison tables stay tables, narrow enough to fit. */
+  .fit table {
+    min-width: 0;
+    font-size: 13px;
+  }
+  .fit th,
+  .fit td {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+
+  /* The main "add" button sits above the bottom bar. */
+  .sheet.primary:not([open]) {
+    margin-top: -16px;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .sheet.primary:not([open]) > summary {
+    position: fixed;
+    inset-inline: 16px;
+    bottom: 76px;
+    z-index: 20;
+    list-style: none;
+    border-radius: 12px;
+    background: #0e5c34;
+    color: #fbf6ec;
+    text-align: center;
+    box-shadow: 0 6px 18px rgb(8 61 34 / 0.35);
+  }
+
+  /* An open form takes the whole screen. */
+  .sheet[open] {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    margin: 0;
+    overflow-y: auto;
+    border: 0;
+    border-radius: 0;
+  }
+  .sheet[open] > summary {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    background: #083d22;
+    color: #fbf6ec;
+  }
+  .sheet[open] > summary::after {
+    content: "\2715  Close";
+    font-size: 15px;
+  }
+  .sheet summary::-webkit-details-marker {
+    display: none;
+  }
+  .sheet[open] form button[type="submit"],
+  .overlay form button[type="submit"] {
+    width: 100%;
+    min-height: 50px;
+    font-size: 16px;
+  }
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    overflow-y: auto;
+    background: #e7ddc8;
+    padding: 12px;
+  }
+}

@@ -58,7 +58,7 @@ export default async function StaffDetailPage({ params }: { params: Promise<{ id
         {noRecords && <DeleteButton action={deleteStaff} id={staff.id} confirmText={`Delete ${staff.name}?`} />}
       </PageHeader>
 
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 gap-2 lg:gap-3">
         <Stat label="Monthly salary" value={money(staff.salaryMinor)} />
         <Stat label="Loans owed" value={money(total("LOAN"))} />
         <Stat label="Charges owed" value={money(total("CHARGE"))} />
@@ -71,7 +71,7 @@ export default async function StaffDetailPage({ params }: { params: Promise<{ id
         {ledger.length === 0 ? (
           <Empty>Nothing recorded.</Empty>
         ) : (
-          <Table head={["Date", "Entry", "Amount", "Owed after", ""]} numeric={[2, 3]}>
+          <Table head={["Date", "Entry", "Amount", "Owed after", ""]} numeric={[2, 3]} title={1} main={2}>
             {ledger.map((e) => (
               <tr key={e.id}>
                 <Td>{formatDay(e.date)}</Td>
@@ -103,7 +103,7 @@ export default async function StaffDetailPage({ params }: { params: Promise<{ id
         {staff.payrollLines.length === 0 ? (
           <Empty>Not on a payroll sheet yet.</Empty>
         ) : (
-          <Table head={["Month", "Salary", "Extra", "Loan", "Charge", "Paid", "Paid on"]} numeric={[1, 2, 3, 4, 5]}>
+          <Table head={["Month", "Salary", "Extra", "Loan", "Charge", "Paid", "Paid on"]} numeric={[1, 2, 3, 4, 5]} main={5}>
             {staff.payrollLines.map((l) => (
               <tr key={l.id}>
                 <Td strong>

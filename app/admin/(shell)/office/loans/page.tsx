@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { ActionForm } from "@/components/office/ActionForm";
 import { DeleteButton } from "@/components/office/DeleteButton";
 import { PrintButton } from "@/components/office/PrintButton";
-import { Empty, Field, FormPanel, MonthPicker, PageHeader, Panel, Table, Td, inputClass, linkClass } from "@/components/office/ui";
+import { Empty, Field, FormPanel, More, MonthPicker, PageHeader, Panel, Table, Td, inputClass, linkClass } from "@/components/office/ui";
 import { BRANCH_NAMES, formatDay, isoDay, money, monthRange, todayISO, validMonth } from "@/lib/office/core";
 import { branchWhere, getBranchChoice, getOwedByStaff } from "@/lib/office/data";
 import { deleteDebt, saveDebt, saveRepayment } from "../actions";
@@ -68,7 +68,7 @@ export default async function LoansPage({ searchParams }: { searchParams: Promis
         </Empty>
       )}
 
-      <FormPanel title={editing ? "Edit entry" : "+ New loan or charge"} open={Boolean(editing)}>
+      <FormPanel title={editing ? "Edit entry" : "+ New loan or charge"} open={Boolean(editing)} primary cancelHref={`/admin/office/loans?month=${month}`}>
         <ActionForm
           key={editing?.id ?? "new"}
           action={saveDebt}
@@ -88,12 +88,14 @@ export default async function LoansPage({ searchParams }: { searchParams: Promis
           <Field label="Amount (₦)">
             <input name="amount" required inputMode="decimal" defaultValue={editing ? editing.amountMinor / 100 : ""} className={inputClass} />
           </Field>
-          <Field label="Date">
-            <input type="date" name="date" required data-keep defaultValue={editing ? isoDay(editing.date) : todayISO()} className={inputClass} />
-          </Field>
           <Field label="Note / reason">
             <input name="note" defaultValue={editing?.note ?? ""} className={inputClass} />
           </Field>
+          <More open={Boolean(editing)}>
+            <Field label="Date">
+              <input type="date" name="date" required data-keep defaultValue={editing ? isoDay(editing.date) : todayISO()} className={inputClass} />
+            </Field>
+          </More>
         </ActionForm>
       </FormPanel>
 
@@ -111,9 +113,11 @@ export default async function LoansPage({ searchParams }: { searchParams: Promis
           <Field label="Amount (₦)">
             <input name="amount" required inputMode="decimal" className={inputClass} />
           </Field>
-          <Field label="Date">
-            <input type="date" name="date" required data-keep defaultValue={todayISO()} className={inputClass} />
-          </Field>
+          <More>
+            <Field label="Date">
+              <input type="date" name="date" required data-keep defaultValue={todayISO()} className={inputClass} />
+            </Field>
+          </More>
         </ActionForm>
       </FormPanel>
 
@@ -121,13 +125,13 @@ export default async function LoansPage({ searchParams }: { searchParams: Promis
         {owing.length === 0 ? (
           <Empty>Nobody owes anything.</Empty>
         ) : (
-          <Table head={["Staff", "Branch", "Loans", "Charges", "Total", "Oldest unpaid"]} numeric={[2, 3, 4]}>
+          <Table head={["Staff", "Branch", "Loans", "Charges", "Total", "Oldest unpaid"]} numeric={[2, 3, 4]} main={4}>
             {owing.map((s) => (
               <tr key={s.id}>
                 <Td strong><Link href={`/admin/office/staff/${s.id}`}>{s.name}</Link></Td>
-                <Td>{BRANCH_NAMES[s.branch]}</Td>
-                <Td num>{money(s.loan)}</Td>
-                <Td num>{money(s.charge)}</Td>
+                <Td skip={branch !== "ALL"}>{BRANCH_NAMES[s.branch]}</Td>
+                <Td num skip={s.loan === 0}>{money(s.loan)}</Td>
+                <Td num skip={s.charge === 0}>{money(s.charge)}</Td>
                 <Td num strong>{money(s.total)}</Td>
                 <Td>{s.oldest ? formatDay(s.oldest) : ""}</Td>
               </tr>
@@ -140,7 +144,7 @@ export default async function LoansPage({ searchParams }: { searchParams: Promis
         {entries.length === 0 ? (
           <Empty>No loans or charges this month.</Empty>
         ) : (
-          <Table head={["Date", "Staff", "Type", "Note", "Amount", ""]} numeric={[4]}>
+          <Table head={["Date", "Staff", "Type", "Note", "Amount", ""]} numeric={[4]} title={1} main={4}>
             {entries.map((e) => (
               <tr key={e.id}>
                 <Td>{formatDay(e.date)}</Td>

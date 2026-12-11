@@ -66,7 +66,7 @@ Every record belongs to one branch, so each screen can show Nwoke Udi, Nnaochie 
 ## Getting started
 
 - The back office lives in the same admin as the menu, at nupwb.vercel.app/admin, with the same sign-in.
-- **Office** in the side menu (on phones, at the bottom) opens it. The tabs across the top are Home, Staff, Loans, Payroll, Purchases, Cash, Stock, Sales, Summary and Suppliers.
+- **Office** in the side menu (on phones, at the bottom) opens it. Its pages are Staff, Loans, Payroll, Purchases, Cash, Stock, Sales, Summary and Suppliers. On a computer they are tabs across the top. On a phone they are large buttons on the Office home screen, and **‹ Back** returns there. The add button sits at the bottom of the phone screen, and less common fields are under **More details**.
 - **Branch switcher** at the top: Nwoke Udi · Nnaochie · Both. The choice is remembered. With "Both" selected, lists show both branches and each form asks which branch.
 - **Month picker**: opens on the current month; arrows step back to earlier months. Nothing is wiped at month end.
 - It works on phone and computer. Amounts are typed in naira, and totals update as she types.
@@ -172,7 +172,7 @@ Example: 10 December 2026, Nnaochie, Eke Awka market, paid from expense cash (ex
 
 **Cash at hand = Brought forward + Cash received − Purchases paid from expense cash − Loans given to staff + Cash repaid by staff**
 
-Purchases paid by transfer or POS count as spending, but don't reduce cash at hand. Cash is recorded on the **Cash** tab.
+Purchases paid by transfer or POS count as spending, but don't reduce cash at hand. Cash is recorded on the **Cash** page.
 
 The month's page shows purchases by date, totals by category, totals by item (for example "Rice: 12 bags, ₦960,000"), and cash at hand.
 
